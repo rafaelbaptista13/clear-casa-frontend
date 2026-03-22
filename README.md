@@ -1,41 +1,26 @@
-# ClearCasa Frontend (Demo)
+# ClearCasa frontend (Next.js)
 
-This is a demo Next.js frontend for **ClearCasa**, a smart real estate aggregator for Aveiro.
+## Connect to the API + database
 
-## What’s included
+1. **Backend + DB** — In `backend/`, set `DB_URL` in `.env`, run the API (`uvicorn main:app --reload --port 8000`), and ingest data (`python -m jobs.run_pipeline_job`) so `/master-listings` returns rows.
 
-- `pages/index.js`: Dashboard with **dummy master listings**.
-- `pages/listings/[id].js`: Master listing details page (dummy data).
-- `components/Header.js` and `components/ListingCard.js`: Reusable UI components.
-- `public/demo-images/`: Placeholder images.
-- TailwindCSS styling.
+2. **This app** — Copy `.env.example` to `.env.local`:
+   ```bash
+   cp .env.example .env.local
+   ```
+   Set `NEXT_PUBLIC_BACKEND_URL` to your FastAPI base URL (local: `http://127.0.0.1:8000`). Restart `npm run dev`.
 
-## Local setup
+3. **CORS** — Backend `CORS_ORIGINS` must list your frontend origin (e.g. `http://localhost:3000`).
 
-1. Install dependencies
-   - `npm install`
-2. Run the dev server
-   - `npm run dev`
-3. Configure backend URL (optional for demo)
-   - Edit `/.env.local` (already scaffolded) with:
-     - `NEXT_PUBLIC_BACKEND_URL=http://localhost:8000`
+## Scripts
 
-## Notes
+- `npm run dev` — development server (default http://localhost:3000)
+- `npm run build` — production build
 
-- The UI currently uses dummy data so you can iterate quickly.
-- Later, we can switch the pages to fetch `/master-listings` and `/listings` from the FastAPI backend.
+Pages load listings on the **server** (`getServerSideProps`) so the env var must be available when Next runs.
 
-## Deploy with AWS Amplify
+### “fetch failed” / cannot connect
 
-1. Push `frontend/` to GitHub.
-2. In AWS Amplify Hosting:
-   - Create app -> connect GitHub repository.
-   - Select branch (for example `main`).
-   - Amplify will use `amplify.yml` from this folder.
-3. Add environment variable in Amplify:
-   - `NEXT_PUBLIC_BACKEND_URL=https://<your-backend-domain>`
-4. Deploy.
-
-Backend note:
-- In backend env, set `CORS_ORIGINS` to include your Amplify domain
-  (for example `https://main.<app-id>.amplifyapp.com`).
+- Prefer **`http://127.0.0.1:8000`** (not `localhost`) in `NEXT_PUBLIC_BACKEND_URL` — Node can resolve `localhost` to IPv6 while uvicorn listens on IPv4 only.
+- Ensure the API is up: `curl http://127.0.0.1:8000/healthz`
+- Restart `npm run dev` after changing `.env.local`.

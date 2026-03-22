@@ -1,10 +1,23 @@
 import Link from "next/link";
 
-import { formatEuro } from "../lib/dummyData";
+import { formatEuro, placeholderListingImage } from "../lib/format";
 
+/**
+ * @param {{ masterListing: {
+ *   id: string,
+ *   title: string,
+ *   address?: string | null,
+ *   price: number,
+ *   raw_listings?: { length: number }[],
+ * }}} props
+ */
 export default function ListingCard({ masterListing }) {
-  const { id, title, neighborhood, city, price_range, imageUrl, tags } =
-    masterListing;
+  const { id, title, address, price, raw_listings: rawListings } = masterListing;
+  const imageUrl = placeholderListingImage(id);
+  const sourceLabel =
+    Array.isArray(rawListings) && rawListings.length
+      ? `${rawListings.length} source${rawListings.length === 1 ? "" : "s"}`
+      : "Listing";
 
   return (
     <Link
@@ -19,14 +32,9 @@ export default function ListingCard({ masterListing }) {
           className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.02]"
         />
         <div className="absolute left-3 top-3 flex flex-wrap gap-1">
-          {tags?.slice(0, 2).map((t) => (
-            <span
-              key={t}
-              className="rounded-full bg-black/70 px-2 py-1 text-[11px] font-medium text-white backdrop-blur"
-            >
-              {t}
-            </span>
-          ))}
+          <span className="rounded-full bg-black/70 px-2 py-1 text-[11px] font-medium text-white backdrop-blur">
+            {sourceLabel}
+          </span>
         </div>
       </div>
 
@@ -34,14 +42,13 @@ export default function ListingCard({ masterListing }) {
         <h2 className="line-clamp-2 text-sm font-semibold text-slate-900">
           {title}
         </h2>
-        <p className="text-xs text-slate-600">
-          {neighborhood}, {city}
+        <p className="line-clamp-2 text-xs text-slate-600">
+          {address || "—"}
         </p>
         <div className="pt-1 text-sm font-semibold text-slate-900">
-          {formatEuro(price_range.min)} - {formatEuro(price_range.max)}
+          {formatEuro(price)}
         </div>
       </div>
     </Link>
   );
 }
-

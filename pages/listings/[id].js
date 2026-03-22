@@ -1,20 +1,28 @@
 import Header from "../../components/Header";
-import { listingsByMasterId, masterListings, formatEuro } from "../../lib/dummyData";
+import { fetchMasterListingById, getBackendUrl } from "../../lib/api";
+import { formatEuro, placeholderListingImage } from "../../lib/format";
 
 function MasterDetail({ masterListing }) {
   if (!masterListing) {
     return (
       <div className="mx-auto max-w-4xl px-4 py-10">
         <div className="rounded-2xl border border-slate-200 bg-white p-6 text-slate-700">
-          Listing not found (demo data).
+          Listing not found.
         </div>
       </div>
     );
   }
 
-  const related = listingsByMasterId[masterListing.id] ?? [];
-  const { title, neighborhood, city, price_range, bedrooms, bathrooms, area_sqm, imageUrl, tags } =
-    masterListing;
+  const {
+    id,
+    title,
+    description,
+    address,
+    price,
+    last_updated: lastUpdated,
+    raw_listings: rawListings = []
+  } = masterListing;
+  const imageUrl = placeholderListingImage(id);
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8">
@@ -25,56 +33,33 @@ function MasterDetail({ masterListing }) {
             <img src={imageUrl} alt={title} className="h-full w-full object-cover" />
           </div>
           <div className="space-y-2 p-6">
-            <div className="flex flex-wrap gap-2">
-              {tags?.map((t) => (
-                <span
-                  key={t}
-                  className="rounded-full bg-black/70 px-3 py-1 text-xs font-medium text-white"
-                >
-                  {t}
-                </span>
-              ))}
-            </div>
             <h1 className="text-xl font-bold tracking-tight text-slate-900">
               {title}
             </h1>
-            <p className="text-sm text-slate-600">
-              {neighborhood}, {city}
-            </p>
+            <p className="text-sm text-slate-600">{address || "—"}</p>
             <div className="pt-2 text-2xl font-semibold text-slate-900">
-              {formatEuro(price_range.min)} - {formatEuro(price_range.max)}
+              {formatEuro(price)}
             </div>
+            {description ? (
+              <p className="pt-2 text-sm leading-relaxed text-slate-700">
+                {description}
+              </p>
+            ) : null}
+            {lastUpdated ? (
+              <p className="text-xs text-slate-500">
+                Updated {new Date(lastUpdated).toLocaleString("pt-PT")}
+              </p>
+            ) : null}
           </div>
         </div>
 
         <aside className="space-y-4">
           <div className="rounded-2xl border border-slate-200 bg-white p-5">
-            <h2 className="text-sm font-semibold text-slate-900">
-              Property snapshot
-            </h2>
-            <dl className="mt-3 space-y-2 text-sm text-slate-700">
-              <div className="flex items-center justify-between gap-4">
-                <dt className="text-slate-500">Area</dt>
-                <dd className="font-semibold">{area_sqm} m²</dd>
-              </div>
-              <div className="flex items-center justify-between gap-4">
-                <dt className="text-slate-500">Bedrooms</dt>
-                <dd className="font-semibold">{bedrooms}</dd>
-              </div>
-              <div className="flex items-center justify-between gap-4">
-                <dt className="text-slate-500">Bathrooms</dt>
-                <dd className="font-semibold">{bathrooms}</dd>
-              </div>
-            </dl>
-          </div>
-
-          <div className="rounded-2xl border border-slate-200 bg-white p-5">
-            <h2 className="text-sm font-semibold text-slate-900">
-              Deduplication status
-            </h2>
+            <h2 className="text-sm font-semibold text-slate-900">Sources</h2>
             <p className="mt-2 text-sm text-slate-600">
-              Demo MVP. In production, we’ll show how multiple sources were
-              matched into this master listing.
+              {rawListings.length === 0
+                ? "No linked raw listings."
+                : `${rawListings.length} raw listing${rawListings.length === 1 ? "" : "s"} mapped to this master.`}
             </p>
           </div>
         </aside>
@@ -82,15 +67,15 @@ function MasterDetail({ masterListing }) {
 
       <div className="mt-8">
         <h2 className="mb-3 text-lg font-bold tracking-tight text-slate-900">
-          Related listings (demo)
+          Raw listings
         </h2>
-        {related.length === 0 ? (
+        {rawListings.length === 0 ? (
           <div className="rounded-2xl border border-slate-200 bg-white p-6 text-sm text-slate-700">
-            No related listings found for this master listing (demo data).
+            No related listings for this master.
           </div>
         ) : (
           <div className="grid gap-4 sm:grid-cols-2">
-            {related.map((l) => (
+            {rawListings.map((l) => (
               <div
                 key={l.id}
                 className="rounded-2xl border border-slate-200 bg-white p-5"
@@ -98,22 +83,26 @@ function MasterDetail({ masterListing }) {
                 <div className="flex items-start justify-between gap-4">
                   <div>
                     <div className="text-sm font-semibold text-slate-900">
-                      {l.address}
+                      {l.address || "—"}
                     </div>
                     <div className="mt-1 text-xs text-slate-600">
-                      {l.floor} · {l.area_sqm} m² · Source: {l.source}
+                      Source: {l.source || "—"}
                     </div>
                   </div>
                   <div className="text-sm font-semibold text-slate-900">
                     {formatEuro(l.price)}
                   </div>
                 </div>
-                <a
-                  href={l.link}
-                  className="mt-4 inline-flex items-center rounded-xl bg-slate-900 px-3 py-2 text-sm font-medium text-white hover:bg-slate-800"
-                >
-                  View source listing
-                </a>
+                {l.url ? (
+                  <a
+                    href={l.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-4 inline-flex items-center rounded-xl bg-slate-900 px-3 py-2 text-sm font-medium text-white hover:bg-slate-800"
+                  >
+                    Open on portal
+                  </a>
+                ) : null}
               </div>
             ))}
           </div>
@@ -123,21 +112,58 @@ function MasterDetail({ masterListing }) {
   );
 }
 
-export default function ListingDetailPage({ id }) {
-  // Next.js pages router supplies `id` via query; with this demo,
-  // we accept it as a prop to keep the file minimal.
-  const masterListing = masterListings.find((ml) => ml.id === id);
+export default function ListingDetailPage({ masterListing, error, backendConfigured }) {
   return (
     <div className="min-h-screen bg-slate-50">
       <Header />
-      <MasterDetail masterListing={masterListing} />
+      {!backendConfigured ? (
+        <div className="mx-auto max-w-4xl px-4 py-10 text-sm text-amber-800">
+          Set <code className="font-mono">NEXT_PUBLIC_BACKEND_URL</code> in{" "}
+          <code className="font-mono">frontend/.env.local</code>.
+        </div>
+      ) : error ? (
+        <div className="mx-auto max-w-4xl px-4 py-10 text-sm text-red-700">
+          {error}
+        </div>
+      ) : (
+        <MasterDetail masterListing={masterListing} />
+      )}
     </div>
   );
 }
 
-// Server-side placeholder: Next.js will call this to provide the `id` param.
 export async function getServerSideProps(context) {
   const { id } = context.params;
-  return { props: { id } };
-}
 
+  if (!getBackendUrl()) {
+    return {
+      props: {
+        masterListing: null,
+        error: null,
+        backendConfigured: false
+      }
+    };
+  }
+
+  try {
+    const data = await fetchMasterListingById(id);
+    if (!data || !data.item) {
+      return { notFound: true };
+    }
+    return {
+      props: {
+        masterListing: data.item,
+        error: null,
+        backendConfigured: true
+      }
+    };
+  } catch (e) {
+    return {
+      props: {
+        masterListing: null,
+        error: e instanceof Error ? e.message : String(e),
+        backendConfigured: true
+      }
+    };
+  }
+}

@@ -18,12 +18,9 @@ export default function Header() {
           <Link className="text-slate-700 hover:text-slate-900" href="/">
             Dashboard
           </Link>
-          <a
-            className="rounded-lg bg-slate-900 px-3 py-2 text-white hover:bg-slate-800"
-            href="#"
-          >
-            Demo mode
-          </a>
+          <span className="rounded-lg bg-emerald-600 px-3 py-2 text-xs font-medium text-white">
+            Live API
+          </span>
         </nav>
       </div>
     </header>
