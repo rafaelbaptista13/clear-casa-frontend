@@ -1,19 +1,23 @@
 import Link from "next/link";
 
-import { formatEuro, placeholderListingImage } from "../lib/format";
+import { formatEuro, imageSrcWithProxy, placeholderListingImage } from "../lib/format";
 
 /**
  * @param {{ masterListing: {
  *   id: string,
  *   title: string,
  *   address?: string | null,
+ *   image_url?: string | null,
  *   price: number,
- *   raw_listings?: { length: number }[],
+ *   raw_listings?: Array<{ image_url?: string | null }>,
  * }}} props
  */
 export default function ListingCard({ masterListing }) {
-  const { id, title, address, price, raw_listings: rawListings } = masterListing;
-  const imageUrl = placeholderListingImage(id);
+  const { id, title, address, image_url: imageUrlMaster, price, raw_listings: rawListings } = masterListing;
+  const firstRawImage =
+    Array.isArray(rawListings) && rawListings.length ? rawListings.find((r) => r?.image_url)?.image_url : null;
+  const imageUrl =
+    imageSrcWithProxy(imageUrlMaster || firstRawImage) || placeholderListingImage(id);
   const sourceLabel =
     Array.isArray(rawListings) && rawListings.length
       ? `${rawListings.length} source${rawListings.length === 1 ? "" : "s"}`

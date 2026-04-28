@@ -1,6 +1,6 @@
 import Header from "../../components/Header";
 import { fetchMasterListingById, getBackendUrl } from "../../lib/api";
-import { formatEuro, placeholderListingImage } from "../../lib/format";
+import { formatEuro, imageSrcWithProxy, placeholderListingImage } from "../../lib/format";
 
 function MasterDetail({ masterListing }) {
   if (!masterListing) {
@@ -18,11 +18,15 @@ function MasterDetail({ masterListing }) {
     title,
     description,
     address,
+    image_url: imageUrlMaster,
     price,
     last_updated: lastUpdated,
     raw_listings: rawListings = []
   } = masterListing;
-  const imageUrl = placeholderListingImage(id);
+  const firstRawImage =
+    Array.isArray(rawListings) && rawListings.length ? rawListings.find((r) => r?.image_url)?.image_url : null;
+  const imageUrl =
+    imageSrcWithProxy(imageUrlMaster || firstRawImage) || placeholderListingImage(id);
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8">
